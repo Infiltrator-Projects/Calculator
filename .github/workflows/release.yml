@@ -23,13 +23,20 @@ concurrency:
 jobs:
   prepare:
     name: Release preflight
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, linux-native]
     timeout-minutes: 5
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       release: ${{ steps.metadata.outputs.release }}
 
     steps:
+      - name: Prepare isolated Ubuntu build environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Checkout release metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,14 +108,27 @@ jobs:
             tests/test_native_installer.cpp -o "$RUNNER_TEMP/calculator-installer-policy"
           "$RUNNER_TEMP/calculator-installer-policy"
 
+    container:
+      image: ubuntu:24.04
+    defaults:
+      run:
+        shell: bash
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   linux:
     needs: prepare
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, X64, linux-native]
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
 
     steps:
+      - name: Prepare isolated Ubuntu build environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Checkout source and Common dependency
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -193,9 +213,15 @@ jobs:
             dist/LINUX_SHA256SUMS
           if-no-files-found: error
 
+    container:
+      image: ubuntu:24.04
+    defaults:
+      run:
+        shell: bash
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   windows:
     needs: prepare
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64, leviathan]
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
@@ -244,6 +270,7 @@ jobs:
           path: dist/windows/calculator_*_windows_x64.exe
           if-no-files-found: error
 
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   ios:
     needs: prepare
     runs-on: macos-latest
@@ -325,7 +352,7 @@ jobs:
 
   sanitizers:
     needs: prepare
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["self-hosted","Linux","X64","linux-native"]') }}
+    runs-on: [self-hosted, Linux, X64, linux-native]
     timeout-minutes: 15
 
     steps:
@@ -380,16 +407,30 @@ jobs:
           cmake --build build-sanitizers --parallel
           ctest --test-dir build-sanitizers --output-on-failure
 
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   cleanup_merged_branches:
     name: Prune already-merged temporary branches
     needs: [prepare, linux, windows, ios, sanitizers]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.prepare.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.ios.result == 'success' && needs.sanitizers.result == 'success' }}
-    runs-on: ubuntu-latest
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.prepare.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.ios.result == 'success' && needs.sanitizers.result == 'success') && ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, Linux, X64, linux-native]
     timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: read
     steps:
+      - name: Prepare GitHub CLI in job workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v gh >/dev/null 2>&1; then
+            root="$(mktemp -d "$RUNNER_TEMP/release-gh.XXXXXX")"
+            (cd "$root" && apt-get download gh)
+            packages=("$root"/gh_*.deb)
+            test "${#packages[@]}" -eq 1
+            dpkg-deb -x "${packages[0]}" "$root"
+            "$root/usr/bin/gh" --version
+            echo "$root/usr/bin" >> "$GITHUB_PATH"
+          fi
       - name: Remove only branch heads identical to merged PR heads
         shell: bash
         env:
@@ -410,8 +451,8 @@ jobs:
 
   publish:
     needs: [prepare, linux, windows, ios, sanitizers]
-    if: needs.prepare.outputs.release == 'true'
-    runs-on: ubuntu-24.04
+    if: ${{ (needs.prepare.outputs.release == 'true') && ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, Linux, X64, linux-native]
     timeout-minutes: 10
     permissions:
       contents: write
@@ -419,6 +460,19 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
 
     steps:
+      - name: Prepare GitHub CLI in job workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v gh >/dev/null 2>&1; then
+            root="$(mktemp -d "$RUNNER_TEMP/release-gh.XXXXXX")"
+            (cd "$root" && apt-get download gh)
+            packages=("$root"/gh_*.deb)
+            test "${#packages[@]}" -eq 1
+            dpkg-deb -x "${packages[0]}" "$root"
+            "$root/usr/bin/gh" --version
+            echo "$root/usr/bin" >> "$GITHUB_PATH"
+          fi
       - name: Checkout exact release metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -1,3 +1,9 @@
+calculator (0.2.69) unstable; urgency=medium
+
+  * Rebuild on self-hosted release runners.
+
+ -- The-First-Infiltrator <The-First-Infiltrator@users.noreply.github.com>  Thu, 17 Dec 2026 09:15:33 +0000
+
 calculator (0.2.68) unstable; urgency=medium
 
   * Consolidate desktop layout and renderer source-contract checks in C++17.
