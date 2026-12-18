@@ -23,13 +23,19 @@ concurrency:
 jobs:
   prepare:
     name: Release preflight
-    runs-on: [self-hosted, Linux, X64, linux-native]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       release: ${{ steps.metadata.outputs.release }}
 
     steps:
+      - name: Prepare hosted build prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xmlstarlet g++ libssl-dev dpkg-dev
       - name: Checkout release metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,12 +110,18 @@ jobs:
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   linux:
     needs: prepare
-    runs-on: [self-hosted, Linux, X64, linux-native]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
 
     steps:
+      - name: Prepare hosted build prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends appstream build-essential cmake debhelper dpkg-dev g++ libgtk-4-dev libmpc-dev libmpfr-dev pkg-config xvfb xauth dbus fontconfig
       - name: Checkout source and Common dependency
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -185,7 +197,7 @@ jobs:
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   windows:
     needs: prepare
-    runs-on: [self-hosted, Windows, X64, leviathan]
+    runs-on: windows-2022
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
