@@ -30,20 +30,13 @@ jobs:
       release: ${{ steps.metadata.outputs.release }}
 
     steps:
-      - name: Prepare isolated Ubuntu build environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Checkout release metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Install native metadata parser
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xmlstarlet
+        run: dpkg-checkbuilddeps -d 'xmlstarlet, g++, libssl-dev, dpkg-dev' /dev/null
 
       - name: Validate metadata and release intent
         id: metadata
@@ -108,11 +101,6 @@ jobs:
             tests/test_native_installer.cpp -o "$RUNNER_TEMP/calculator-installer-policy"
           "$RUNNER_TEMP/calculator-installer-policy"
 
-    container:
-      image: ubuntu:24.04
-    defaults:
-      run:
-        shell: bash
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   linux:
     needs: prepare
@@ -122,13 +110,6 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
 
     steps:
-      - name: Prepare isolated Ubuntu build environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Checkout source and Common dependency
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,19 +118,7 @@ jobs:
 
       - name: Install Linux build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            appstream \
-            build-essential \
-            cmake \
-            debhelper-compat \
-            dpkg-dev \
-            g++ \
-            libgtk-4-dev \
-            libmpc-dev \
-            libmpfr-dev \
-            pkg-config \
-            xvfb
+          dpkg-checkbuilddeps -d 'appstream, build-essential, cmake, debhelper-compat (= 13), dpkg-dev, g++, libgtk-4-dev, libmpc-dev, libmpfr-dev, pkg-config, xvfb, xauth, dbus, fontconfig' /dev/null
 
       - name: Verify Common integration contract
         run: |
@@ -188,7 +157,7 @@ jobs:
           package="dist/linux/calculator_${VERSION}_amd64.deb"
           cp "../calculator_${VERSION}_amd64.deb" "$package"
           bash support/ci/verify_debian_package.sh "$package"
-          sudo sh support/ci/test_documentation_upgrade.sh "$package"
+          sh support/ci/test_documentation_upgrade.sh "$package"
 
       - name: Smoke-test packaged Linux idle CPU
         run: bash support/ci/linux_idle_cpu.sh "dist/linux/calculator_${VERSION}_amd64.deb"
@@ -213,11 +182,6 @@ jobs:
             dist/LINUX_SHA256SUMS
           if-no-files-found: error
 
-    container:
-      image: ubuntu:24.04
-    defaults:
-      run:
-        shell: bash
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   windows:
     needs: prepare

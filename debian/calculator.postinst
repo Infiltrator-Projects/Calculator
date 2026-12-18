@@ -3,7 +3,9 @@ set -e
 
 case "${1:-}" in
     configure)
-        /System/Commands/calculator-ensure-fonts
+        root="${DPKG_ROOT:-}"
+        case "$root" in ""|/*) ;; *) exit 2 ;; esac
+        INFILTRATR_NATIVE_ROOT="$root" "$root/System/Commands/calculator-ensure-fonts"
         ;;
 esac
 

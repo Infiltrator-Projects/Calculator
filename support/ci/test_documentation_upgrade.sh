@@ -1,7 +1,6 @@
 #!/bin/sh
 # Test the actual candidate package against its previous nested manual layout.
 set -eu
-[ "$(id -u)" -eq 0 ] || { echo 'Run in an isolated root or as root' >&2; exit 1; }
 package=$(realpath "$1")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT HUP INT TERM
@@ -12,9 +11,12 @@ printf 'Package: calculator\nVersion: 0.0.0\nArchitecture: amd64\nMaintainer: Fi
 printf '%%PDF-1.4 old manual' > "$docs/Calculator-Manual.pdf"
 dpkg-deb --root-owner-group --build "$old" "$work/old.deb" >/dev/null
 system="$work/system"
-dpkg --root "$system" --unpack "$work/old.deb" >/dev/null
+mkdir -p "$system" "$work/control"
+dpkg-deb -e "$package" "$work/control"
+for hook in preinst prerm postrm triggers; do test ! -e "$work/control/$hook" && test ! -L "$work/control/$hook"; done
+dpkg --force-not-root --log="$work/dpkg.log" --root "$system" --unpack "$work/old.deb" >/dev/null
 printf 'personal document' > "$system/System/Resources/Documentation/Personal.pdf"
-dpkg --root "$system" --unpack "$package" >/dev/null
+dpkg --force-not-root --log="$work/dpkg.log" --root "$system" --unpack "$package" >/dev/null
 docs="$system/System/Resources/Documentation"
 test ! -e "$docs/Calculator"
 test "$(cat "$docs/Personal.pdf")" = 'personal document'
