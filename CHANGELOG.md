@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.69 - 2026-12-27
+
+- Use the native release checks and shared build tools on self-hosted runners.
+
 ## 0.2.68 - 2026-11-10
 
 - Consolidate desktop layout and renderer source checks in native C++17.

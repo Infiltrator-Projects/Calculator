@@ -32,6 +32,9 @@
   <url type="homepage">https://github.com/Infiltrator-Projects/Calculator</url>
 
   <releases>
+    <release version="0.2.69" date="2026-12-27">
+      <description><p>Use native release checks and shared build tools on self-hosted runners.</p></description>
+    </release>
     <release version="0.2.68" date="2026-11-10">
       <description><p>Replace Python desktop layout checks with native C++ source-contract validation.</p></description>
     </release>
