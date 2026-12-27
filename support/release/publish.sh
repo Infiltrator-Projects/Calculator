@@ -21,20 +21,21 @@ work="$(mktemp -d "$RUNNER_TEMP/calculator-release.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 state="$work/state"
 for attempt in 1 2 3; do
-    if gh release view "$tag" --json isDraft,isPrerelease,targetCommitish > "$state"; then
+    if gh release view "$tag" --json isDraft,isPrerelease,targetCommitish --template '{{.isDraft}} {{.isPrerelease}} {{.targetCommitish}}{{"\n"}}' > "$state"; then
         break
     fi
     if gh release create "$tag" --target "$EXPECTED_SHA" --draft \
         --title "Calculator $VERSION" --generate-notes; then
-        gh release view "$tag" --json isDraft,isPrerelease,targetCommitish > "$state"
+        gh release view "$tag" --json isDraft,isPrerelease,targetCommitish --template '{{.isDraft}} {{.isPrerelease}} {{.targetCommitish}}{{"\n"}}' > "$state"
         break
     fi
     test "$attempt" != 3
     sleep "$attempt"
 done
-test "$(jq -r .isPrerelease "$state")" = false
-test "$(jq -r .targetCommitish "$state")" = "$EXPECTED_SHA"
-draft="$(jq -r .isDraft "$state")"
+read -r draft prerelease target < "$state"
+[[ "$prerelease" == false && "$target" == "$EXPECTED_SHA" && ( "$draft" == true || "$draft" == false ) ]] || {
+    echo 'Release status or target does not match the qualified commit' >&2; exit 1;
+}
 if [[ "$draft" == true ]]; then
     gh release upload "$tag" release-assets/* --clobber
 fi

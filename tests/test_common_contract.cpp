@@ -105,7 +105,7 @@ int main() {
         const fs::path common=root/"src/infiltratr-common";
         const std::string expected_version="1.19.57";
         const std::string expected_commit=
-            "0cfa4a36cf84034fd77d5c17a59990f068d5c1fb";
+            "a04d3998ba6447685ab00fd14f43322be48cb68d";
         check(trim(read(common/"VERSION"))==expected_version,
               "Common version must match exact pinned contract");
         const std::string cmake=read(root/"CMakeLists.txt");

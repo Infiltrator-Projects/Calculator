@@ -414,9 +414,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
-            --jq ".[] | select(.merged_at != null and .head.repo.full_name == \"${GITHUB_REPOSITORY}\") | [.head.ref, .head.sha] | @tsv" > "${RUNNER_TEMP}/merged-pr-heads.tsv"
+            --template '{{range .}}{{if and .merged_at .head.repo}}{{printf "%s\t%s\t%s\n" .head.repo.full_name .head.ref .head.sha}}{{end}}{{end}}' | awk -F '\t' -v repo="$GITHUB_REPOSITORY" '$1 == repo {print $2 "\t" $3}' > "${RUNNER_TEMP}/merged-pr-heads.tsv"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/branches?per_page=100" \
-            --jq '.[] | select(.name != "main" and .protected == false) | [.name, .commit.sha] | @tsv' > "${RUNNER_TEMP}/unprotected-branches.tsv"
+            --template '{{range .}}{{if and (ne .name "main") (eq .protected false)}}{{printf "%s\t%s\n" .name .commit.sha}}{{end}}{{end}}' > "${RUNNER_TEMP}/unprotected-branches.tsv"
           while IFS=$'\t' read -r branch sha; do
             [[ -n "${branch}" && -n "${sha}" ]] || continue
             if grep -Fqx -- "${branch}"$'\t'"${sha}" "${RUNNER_TEMP}/merged-pr-heads.tsv"; then
