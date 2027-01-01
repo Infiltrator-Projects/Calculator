@@ -27,8 +27,8 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-set(INFILTRATR_COMMON_EXPECTED_VERSION "1.19.57")
-set(INFILTRATR_COMMON_EXPECTED_COMMIT "a04d3998ba6447685ab00fd14f43322be48cb68d")
+set(INFILTRATR_COMMON_EXPECTED_VERSION "1.19.100")
+set(INFILTRATR_COMMON_EXPECTED_COMMIT "723228db177551da3464b5fcd445992bf20c74c9")
 set(CALCULATOR_MULTIPRECISION_EXPECTED_COMMIT "1f7acd34fe929573c131e869867dc1d12b8080b6")
 set(CALCULATOR_MULTIPRECISION_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/boost-multiprecision")
 
@@ -332,8 +332,8 @@ if(CALCULATOR_BUILD_DESKTOP)
         )
         add_custom_target(calculator-manual ALL DEPENDS "${CALCULATOR_MANUAL_PDF}")
         install(FILES "${CALCULATOR_MANUAL_PDF}"
-            DESTINATION "/System/Resources/Documentation" RENAME "Calculator.pdf")
-        install(TARGETS calculator RUNTIME DESTINATION "/Programs")
+            DESTINATION "/System/Resources/Manuals/Programs" RENAME "Calculator.pdf")
+        install(PROGRAMS "$<TARGET_FILE:calculator>" DESTINATION "/Programs" RENAME "Calculator")
         install(FILES support/resources/infiltrator-native-path.sh
             DESTINATION "/etc/profile.d"
             RENAME "91-infiltrator-calculator-path.sh")

@@ -20,7 +20,7 @@ dpkg --force-not-root --log="$work/dpkg.log" --root "$system" --unpack "$package
 docs="$system/System/Resources/Documentation"
 test ! -e "$docs/Calculator"
 test "$(cat "$docs/Personal.pdf")" = 'personal document'
-test "$(head -c 5 "$docs/Calculator.pdf")" = '%PDF-'
-owner=$(dpkg-query --admindir "$system/var/lib/dpkg" --search /System/Resources/Documentation/Calculator.pdf)
-test "$owner" = 'calculator: /System/Resources/Documentation/Calculator.pdf'
+test "$(head -c 5 "$system/System/Resources/Manuals/Programs/Calculator.pdf")" = '%PDF-'
+owner=$(dpkg-query --admindir "$system/var/lib/dpkg" --search /System/Resources/Manuals/Programs/Calculator.pdf)
+test "$owner" = 'calculator: /System/Resources/Manuals/Programs/Calculator.pdf'
 echo 'Calculator flat manual upgrade and old folder removal passed'

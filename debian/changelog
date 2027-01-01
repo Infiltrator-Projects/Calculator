@@ -1,3 +1,9 @@
+calculator (0.2.70) unstable; urgency=medium
+
+  * Use the native library, manual and program layout.
+
+ -- The-First-Infiltrator <The-First-Infiltrator@users.noreply.github.com>  Sat, 02 Jan 2027 07:00:00 +1100
+
 calculator (0.2.69) unstable; urgency=medium
 
   * Rebuild on self-hosted release runners.

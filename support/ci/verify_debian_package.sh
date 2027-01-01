@@ -22,13 +22,13 @@ dpkg-deb --fsys-tarfile "$package" | tar -tf - > "$listing"
 dpkg-deb -e "$package" "$control_dir"
 
 required=(
-  './Programs/calculator'
+  './Programs/Calculator'
   './etc/profile.d/91-infiltrator-calculator-path.sh'
-  './System/Commands/calculator-ensure-fonts'
+  './System/Commands/Calculator/Ensure Fonts'
   './usr/share/applications/net.ssmith.calculator.desktop'
   './usr/share/icons/hicolor/scalable/apps/calculator.svg'
   './usr/share/app-install/icons/calculator.svg'
-  './System/Resources/Icons/calculator.svg'
+  './System/Resources/Icons/Programs/Calculator.svg'
   './usr/share/metainfo/calculator.metainfo.xml'
 )
 for path in "${required[@]}"; do
@@ -43,14 +43,14 @@ native_directories=(
   './System/Commands/'
   './System/Libraries/'
   './System/Devices/'
-  './System/Filesystems/'
-  './System/Kernel/Images/'
-  './System/Kernel/Modules/'
+  './System/Libraries/Filesystems/'
+  './System/Kernel/'
+  './System/Installation/'
   './System/Kernel/Firmware/'
-  './System/Resources/Calendars/'
-  './System/Resources/Documentation/'
-  './System/Resources/Documentation/Calculator.pdf'
-  './System/Resources/Clocks/'
+  './System/Libraries/Calendars/'
+  './System/Resources/Manuals/Programs/'
+  './System/Resources/Manuals/Programs/Calculator.pdf'
+  './System/Libraries/Clocks/'
   './System/Resources/Fonts/'
   './System/Resources/Locales/'
   './System/Resources/Icons/'
@@ -73,8 +73,8 @@ if grep -Eq '^\./usr/lib/calculator/|^\./usr/share/doc/calculator/(BUILD-INFO|LI
 fi
 # The only Calculator-owned documentation payload is the operator manual.
 # Debian's mandatory copyright metadata is handled separately by debhelper.
-unexpected_docs="$(grep -E '^\./System/Resources/Documentation/.+' "$listing" |
-  grep -Fvx './System/Resources/Documentation/Calculator.pdf' || true)"
+unexpected_docs="$(grep -E '^\./System/Resources/Manuals/Programs/.+' "$listing" |
+  grep -Fvx './System/Resources/Manuals/Programs/Calculator.pdf' || true)"
 if [[ -n "$unexpected_docs" ]]; then
   echo "Calculator package contains unapproved documentation/build artifacts:" >&2
   printf '%s\n' "$unexpected_docs" >&2
@@ -82,7 +82,7 @@ if [[ -n "$unexpected_docs" ]]; then
 fi
 # The documented payload must be a real PDF, not merely a renamed text file.
 dpkg-deb --fsys-tarfile "$package" |
-  tar -xOf - './System/Resources/Documentation/Calculator.pdf' > "$control_dir/manual.pdf"
+  tar -xOf - './System/Resources/Manuals/Programs/Calculator.pdf' > "$control_dir/manual.pdf"
 if [[ "$(head -c 5 "$control_dir/manual.pdf")" != "%PDF-" ]]; then
   echo "Calculator manual payload is not a PDF document." >&2
   exit 1
@@ -104,7 +104,7 @@ if grep -Eq '(mb_corpo_|daimler_).*\.ttf$|^\./System/Resources/Fonts/[^/]+\.ttf$
   exit 1
 fi
 
-grep -Fq '/System/Commands/calculator-ensure-fonts' "$control_dir/postinst" || {
+grep -Fq '/System/Commands/Calculator/Ensure Fonts' "$control_dir/postinst" || {
   echo "Calculator postinst must establish the verified 23-face native font cache." >&2
   exit 1
 }

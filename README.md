@@ -48,7 +48,7 @@ use.
 
 ## Linux native installation
 
-Calculator's Linux executable has one authoritative home: `/Programs/calculator`. Debian packages, source/package builds and the hardware-native installer establish the native InfiltratorOS filesystem skeleton if it is absent, install no Calculator executable or compatibility symlink under `/usr/bin`, and use an absolute native path in the desktop launcher. `/System/Commands` and `/Programs` are added to future login-shell PATHs by a package-owned profile bridge.
+Calculator's Linux executable has one authoritative home: `/Programs/Calculator`. Debian packages, source/package builds and the hardware-native installer establish the native InfiltratorOS filesystem skeleton if it is absent, install no Calculator executable or compatibility symlink under `/usr/bin`, and use an absolute native path in the desktop launcher. `/System/Commands` and `/Programs` are added to future login-shell PATHs by a package-owned profile bridge.
 
 ## Appearance
 
@@ -74,7 +74,7 @@ Scientific results preview live through the same side-effect-free shared Session
 
 Linux and Windows consume the same Calculator-owned UI contract and controller: modes, button order, commands, logical desktop sizing metrics, responsive breakpoints and interaction state are defined once, then rendered through GTK4 or native Win32. iPhone retains native SwiftUI touch composition, but its Objective-C++ bridge routes expression edits and calculator commands through the same C++ controller instead of maintaining a second calculator state machine.
 
-The traditional [illustrated user manual](docs/MANUAL.md) covers operation and the product's governing assumptions. On Linux, the package installs **one self-contained PDF** at `/System/Resources/Documentation/Calculator.pdf`; the Markdown source, developer documents and illustrations are not installed separately.
+The traditional [illustrated user manual](docs/MANUAL.md) covers operation and the product's governing assumptions. On Linux, the package installs **one self-contained PDF** at `/System/Resources/Manuals/Programs/Calculator.pdf`; the Markdown source, developer documents and illustrations are not installed separately.
 
 Detailed ownership, numerical, portability and validation contracts are maintained under [docs/](docs/README.md).
 
@@ -82,7 +82,7 @@ Detailed ownership, numerical, portability and validation contracts are maintain
 
 Releases are multi-platform by default. The same versioned source is built and tested across all three targets:
 
-- Linux x64: `calculator_<version>_amd64.deb` (Debian/APT package identity `calculator`) plus `calculator-<version>-native-installer.run`, a self-contained native installer that carries the exact release source and builds locally for the target CPU. On Linux the installed executable is `/Programs/calculator`; the package creates the native InfiltratorOS filesystem skeleton when needed and never installs a Calculator executable or compatibility link under `/usr/bin`;
+- Linux x64: `calculator_<version>_amd64.deb` (Debian/APT package identity `calculator`) plus `calculator-<version>-native-installer.run`, a self-contained native installer that carries the exact release source and builds locally for the target CPU. On Linux the installed executable is `/Programs/Calculator`; the package creates the native InfiltratorOS filesystem skeleton when needed and never installs a Calculator executable or compatibility link under `/usr/bin`;
 - Windows x64: `calculator_<version>_windows_x64.exe`, a native standalone Win32 executable built with the static MSVC runtime and no GTK/GLib runtime bundle;
 - iPhone: a native SwiftUI application is compiled for both iOS Simulator and real iPhone ARM64 device architecture. CI uses the Simulator build as test evidence and publishes the physical-device build as `calculator_<version>_ios-device-unsigned.ipa`, using the standard `Payload/Calculator.app` IPA layout;
 - Source: `calculator_<version>_source.tar.gz`, a deterministic bundle of committed Calculator source and the exact recursive dependency gitlinks used by the release.
@@ -93,7 +93,7 @@ A release is published only after Linux, Windows and iOS builds and the shared-c
 
 ### Compatibility identifiers
 
-The user-facing product name is **Calculator**. The Debian/APT package identity is `calculator`. The executable/configuration identifier remains `calculator` and the iOS bundle identifier remains `net.ssmith.calculator`. On Linux the executable's authoritative location is `/Programs/calculator`; `/System/Commands` and `/Programs` are added to future login-shell PATHs by the native-path profile bridge, with no `/usr/bin` executable alias.
+The user-facing product name is **Calculator**. The Debian/APT package identity is `calculator`. The executable/configuration identifier remains `calculator` and the iOS bundle identifier remains `net.ssmith.calculator`. On Linux the executable's authoritative location is `/Programs/Calculator`; `/System/Commands` and `/Programs` are added to future login-shell PATHs by the native-path profile bridge, with no `/usr/bin` executable alias.
 
 ## Shared design
 

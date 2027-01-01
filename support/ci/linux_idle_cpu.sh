@@ -28,11 +28,11 @@ deps=$(dpkg-deb -f "$package" Depends)
 if [[ -n "$deps" ]]; then dpkg-checkbuilddeps -d "$deps" /dev/null; fi
 # Verify the exact packaged font helper before executing its configure hook.
 dpkg-deb -x "$package" "$work/inspect"
-cmp src/infiltratr-common/cmake/InfiltratrEnsureExtendedFonts.sh "$work/inspect/System/Commands/calculator-ensure-fonts"
+cmp src/infiltratr-common/cmake/InfiltratrEnsureExtendedFonts.sh "$work/inspect/System/Commands/Calculator/Ensure Fonts"
 dpkg --force-not-root --force-depends --force-script-chrootless --log="$work/dpkg.log" --root "$root" --install "$package"
 test "$(dpkg-query --admindir "$root/var/lib/dpkg" -W -f='${Status}' calculator)" = 'install ok installed'
-test "$(find "$root/System/Resources/Fonts" -maxdepth 1 -type f -name '*.ttf' | wc -l)" -eq 23
-export CALCULATOR_TEST_EXE="$root/Programs/calculator"
+test "$(find "$root/System/Resources/Fonts" -mindepth 2 -maxdepth 2 -type f -name '*.ttf' | wc -l)" -eq 23
+export CALCULATOR_TEST_EXE="$root/Programs/Calculator"
 test -x "$CALCULATOR_TEST_EXE"
 export INFILTRATR_NATIVE_ROOT="$root"
 export HOME="$work/home" XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
