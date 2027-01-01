@@ -91,7 +91,7 @@ int main() {
         check(cmake.find("install(FILES LICENSE") == std::string::npos &&
               cmake.find("install(DIRECTORY DESTINATION \"/System/Resources/Documentation/Calculator\")") == std::string::npos &&
               cmake.find("add_custom_target(calculator-manual ALL") != std::string::npos &&
-              cmake.find("DESTINATION \"/System/Resources/Documentation\" RENAME \"Calculator.pdf\"") != std::string::npos &&
+              cmake.find("DESTINATION \"/System/Resources/Manuals/Programs\" RENAME \"Calculator.pdf\"") != std::string::npos &&
               cmake.find("install(FILES \"${CALCULATOR_MANUAL_PDF}\"") != std::string::npos &&
               cmake.find("docs/MANUAL.txt") == std::string::npos,
               "Manual install contract drifted");
