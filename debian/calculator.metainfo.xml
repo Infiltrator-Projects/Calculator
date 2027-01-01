@@ -32,6 +32,9 @@
   <url type="homepage">https://github.com/Infiltrator-Projects/Calculator</url>
 
   <releases>
+    <release version="0.2.70" date="2027-01-02">
+      <description><p>Install Calculator and its manual in the new native folders and use the shared font families.</p></description>
+    </release>
     <release version="0.2.69" date="2026-12-27">
       <description><p>Use native release checks and shared build tools on self-hosted runners.</p></description>
     </release>

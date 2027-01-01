@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.70 - 2027-01-02
+
+- Install the Calculator launcher, font helper, program icon and manual in their native folders.
+- Discover the shared typefaces by family.
+
 ## 0.2.69 - 2026-12-27
 
 - Use the native release checks and shared build tools on self-hosted runners.
